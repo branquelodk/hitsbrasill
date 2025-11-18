@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Radio Hits Player</title>
+<style>
+    body {
+        background: #1a1a1a;
+        font-family: Arial, sans-serif;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .player-container {
+        width: 380px;
+        background: #111;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 0 18px rgba(255, 0, 200, 0.4);
+    }
+
+    /* banner sizing: define a fixed height and crop the image to fit exactly */
+    .banner{
+        width: 100%;
+        height: 140px; /* ajuste aqui se quiser mais alto/baixo */
+        border-radius: 18px;
+        overflow: hidden;
+        background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0.25));
+    }
+
+    .banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* garante corte central e sem distorção */
+        display: block;
+    }
+
+    audio {
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    .info-box {
+        margin-top: 20px;
+        background: #000;
+        border-radius: 15px;
+        padding: 15px;
+        font-size: 15px;
+        border: 1px solid #333;
+    }
+
+    .info-box p {
+        margin: 6px 0;
+    }
+
+    .title {
+        color: #ff3cff;
+        font-weight: bold;
+    }
+
+    .divider {
+        width: 100%;
+        height: 1px;
+        background: #666;
+        margin: 10px 0;
+    }
+</style>
+</head>
+<body>
+    <div class="player-container">
+
+        <div class="banner">
+            <img src="https://i.imgur.com/kP1oR2d.png" alt="Radio Hits Brasil" />
+        </div>
+
+        <audio controls>
+            <source src="http://stm1.painelvox.xyz:6828/;" type="audio/mpeg" />
+        </audio>
+
+        <div class="info-box">
+            <p class="title">🎧 DJ Ao Vivo:</p>
+            <p id="dj">Carregando...</p>
+
+            <p class="title">🎵 Música Atual:</p>
+            <p id="musica">Carregando...</p>
+
+            <p class="title">👥 Ouvintes:</p>
+            <p id="ouvintes">Carregando...</p>
+
+            <div class="divider"></div>
+
+            <p class="title">📻 Últimas Músicas:</p>
+            <div id="ultimas">Carregando...</div>
+        </div>
+
+    </div>
+<script>
+async function carregarInfo(){
+  try{
+    const r = await fetch('http://m.painelvox.xyz/api-json/TmpneU9BPT0rWg==');
+    const data = await r.json();
+    document.getElementById('dj').textContent = data.locutor || 'Indisponível';
+    document.getElementById('musica').textContent = data.musica_atual || 'Indisponível';
+    document.getElementById('ouvintes').textContent = data.ouvintes || '0';
+    if(data.ultimas){
+      document.getElementById('ultimas').innerHTML = data.ultimas.map(m=>`<p>${m}</p>`).join('');
+    }
+  }catch(e){console.log(e);}
+}
+carregarInfo();
+setInterval(carregarInfo, 10000);
+</script>
+</body>
+</html>
